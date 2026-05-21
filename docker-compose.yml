@@ -1,0 +1,113 @@
+services:
+  postgres-auth:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth_secret
+      POSTGRES_DB: auth_db
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-submission:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: submission
+      POSTGRES_PASSWORD: submission_secret
+      POSTGRES_DB: submission_db
+    volumes:
+      - postgres-submission-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U submission -d submission_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin;
+      mc mb -p local/photos || true;
+      mc anonymous set download local/photos;
+      exit 0;
+      "
+
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "8001:8001"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-AdminChangeMe123!}
+      AUTH_DATABASE_URL: postgresql+asyncpg://auth:auth_secret@postgres-auth:5432/auth_db
+      AUTH_SERVICE_PORT: "8001"
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+
+  submission-service:
+    build: ./services/submission-service
+    ports:
+      - "8002:8002"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      SUBMISSION_DATABASE_URL: postgresql+asyncpg://submission:submission_secret@postgres-submission:5432/submission_db
+      SUBMISSION_SERVICE_PORT: "8002"
+      AUTH_SERVICE_URL: http://auth-service:8001
+      MINIO_ENDPOINT: minio:9000
+      MINIO_PUBLIC_URL: http://localhost:9000
+    depends_on:
+      postgres-submission:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      auth-service:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./services/frontend
+      args:
+        VITE_AUTH_API_URL: http://localhost:8001
+        VITE_SUBMISSION_API_URL: http://localhost:8002
+    ports:
+      - "3000:80"
+    depends_on:
+      - auth-service
+      - submission-service
+
+volumes:
+  postgres-auth-data:
+  postgres-submission-data:
+  minio-data:
