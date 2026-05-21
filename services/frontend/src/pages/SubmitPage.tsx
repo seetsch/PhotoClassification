@@ -19,14 +19,15 @@ export default function SubmitPage() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!token) return;
+    const formEl = e.currentTarget;
     setError("");
     setBusy(true);
     setResult(null);
-    const form = new FormData(e.currentTarget);
+    const form = new FormData(formEl);
     try {
       const sub = await createSubmission(token, form);
       setResult(sub);
-      e.currentTarget.reset();
+      formEl.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submission failed");
     } finally {
