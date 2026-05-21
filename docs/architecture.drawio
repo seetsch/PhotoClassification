@@ -1,0 +1,65 @@
+<mxfile host="app.diagrams.net" modified="2026-05-22T00:00:00.000Z" agent="Photo Platform" version="22.1.0">
+  <diagram name="Photo Classification Platform" id="arch">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="user" value="User / Admin&#xa;(Browser)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fe" value="Frontend&#xa;(React + nginx)&#xa;:3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="auth-service&#xa;(FastAPI)&#xa;:8001&#xa;JWT, users" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="440" y="180" width="150" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="sub" value="submission-service&#xa;(FastAPI)&#xa;:8002&#xa;upload, classify, admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="440" y="360" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pgauth" value="PostgreSQL&#xa;auth_db" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;" vertex="1" parent="1">
+          <mxGeometry x="680" y="160" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="pgsub" value="PostgreSQL&#xa;submission_db" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f5f5f5;" vertex="1" parent="1">
+          <mxGeometry x="680" y="340" width="110" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="minio" value="MinIO&#xa;(S3 photos)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="680" y="480" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="ci" value="GitHub Actions&#xa;lint → test → build → push → K8s" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="280" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="k8s" value="Kubernetes cluster&#xa;(Deployments, Secrets, HPA)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="220" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="endArrow=classic;html=1;" edge="1" parent="1" source="user" target="fe">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="REST + JWT" style="endArrow=classic;html=1;" edge="1" parent="1" source="fe" target="auth">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="REST + JWT&#xa;multipart" style="endArrow=classic;html=1;" edge="1" parent="1" source="fe" target="sub">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="endArrow=classic;html=1;" edge="1" parent="1" source="auth" target="pgauth">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="endArrow=classic;html=1;" edge="1" parent="1" source="sub" target="pgsub">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="S3 API" style="endArrow=classic;html=1;" edge="1" parent="1" source="sub" target="minio">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="JWT shared secret" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1" source="auth" target="sub">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="515" y="300"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="ci" target="k8s">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

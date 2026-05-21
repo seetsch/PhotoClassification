@@ -28,3 +28,7 @@ dist/
 # Data
 *.db
 uploads/
+
+# Local-only (not published)
+docs/SCREEN_RECORDING.md
+docs/SCREEN_RECORDING_OVERVIEW.md
