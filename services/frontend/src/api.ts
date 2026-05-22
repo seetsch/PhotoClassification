@@ -31,7 +31,14 @@ export type Submission = {
 async function parseError(res: Response): Promise<string> {
   try {
     const data = await res.json();
-    return data.detail || JSON.stringify(data);
+    const detail = data.detail;
+    if (typeof detail === "string") return detail;
+    if (Array.isArray(detail)) {
+      return detail
+        .map((item: { msg?: string }) => item.msg ?? JSON.stringify(item))
+        .join("; ");
+    }
+    return JSON.stringify(data);
   } catch {
     return res.statusText;
   }

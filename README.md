@@ -1,5 +1,7 @@
 # Photo Classification Platform
 
+**Repository:** https://github.com/seetsch/PhotoClassification
+
 A cloud-deployable, web-based platform built as **two Python microservices** (auth + submissions), a React frontend, Docker Compose for local runs, Kubernetes manifests, and GitHub Actions CI/CD.
 
 ## Architecture overview
